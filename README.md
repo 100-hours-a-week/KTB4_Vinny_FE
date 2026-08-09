@@ -1,16 +1,222 @@
-# React + Vite
+# CINEON - Front End
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+> 영화를 검색하고, 감상을 리뷰로 나누는 영화 커뮤니티 서비스입니다.
 
-Currently, two official plugins are available:
+## 프로젝트 소개
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+CINEON은 추찬/인기 영화 목록을 제공하며 제목 검색을 통해 로그인한 사용자는 별점과 리뷰를 작성하고 다른 사용자의 리뷰에 좋아요를 남길 수 있습니다. 프로필과 비밀번호를 관리할 수 있는 회원 설정 기능도 제공합니다.
 
-## React Compiler
+## 개발 정보
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| 구분 | 내용 |
+| --- | --- |
+| 개발 기간 | 2026.05 ~ 2026.08 |
+| 개발 인원 | 1명 |
+| Back-end | [Back-end GitHub](https://github.com/100-hours-a-week/KTB4_Vinny_BE) |
+| 배포 주소 | [CINEON 바로가기](https://cineon.duckdns.org/) |
 
-## Expanding the Oxlint configuration
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## 주요 기능
+
+### 홈
+
+- 추천 영화 히어로 배너와 인기 영화 목록 제공
+- 전체 영화 목록 무한 스크롤
+- 영화 제목 검색 및 검색 결과 무한 스크롤
+- 로딩 스켈레톤, 빈 결과, 오류 및 재시도 상태 처리
+
+### 영화 상세
+
+- 포스터, 줄거리, 장르, 개봉일 등 영화 상세 정보 제공
+- 평균 별점과 리뷰 수 표시
+- 영화별 리뷰 목록 및 최신순·좋아요순 정렬
+
+### 리뷰
+
+- 별점과 리뷰 작성, 수정, 삭제
+- 리뷰 좋아요 등록 및 취소
+- 비로그인 사용자의 리뷰 활동 시 로그인 안내
+- 작업 결과를 다이얼로그와 토스트 메시지로 안내
+
+### 회원
+
+- 이메일 기반 회원가입 및 로그인·로그아웃
+- 프로필 이미지와 닉네임 수정
+- 비밀번호 변경 및 회원 탈퇴
+- 세션 만료 감지와 재로그인 안내
+- 로그인 이전 페이지로 복귀하는 리다이렉트 처리
+
+## 서비스 화면
+
+`영화 탐색`
+
+| 홈 | 영화 목록 | 영화 검색 |
+| --- | --- | --- |
+| ![추천 및 인기 영화를 보여주는 홈 화면](./docs/images/home.png) | ![전체 영화 목록 화면](./docs/images/movies.png) | ![영화 제목 검색 결과 화면](./docs/images/movies-search.png) |
+
+`영화 상세 / 리뷰`
+
+| 영화 상세 정보 | 리뷰 |
+| --- | --- |
+| ![영화 상세 정보 화면](./docs/images/movies-detail-info.png) | ![리뷰 작성 및 목록 화면](./docs/images/movies-detail-review.png) |
+
+`로그인 / 회원가입`
+
+| 로그인 | 회원가입 |
+| --- | --- |
+| ![로그인 화면](./docs/images/login.png) | ![회원가입 화면](./docs/images/signup.png) |
+
+`회원 설정`
+
+| 프로필 수정 | 비밀번호 변경 |
+| --- | --- |
+| ![프로필 수정 화면](./docs/images/settings-profile.png) | ![비밀번호 변경 화면](./docs/images/settings-password.png) |
+
+## 기술 스택
+
+| 영역 | 기술 |
+| --- | --- |
+| UI | React 19, JavaScript |
+| Routing | React Router DOM 7 |
+| Form / Validation | React Hook Form, Zod |
+| HTTP Client | Ky |
+| Styling | Sass, CSS Modules |
+| Build | Vite 8, pnpm |
+| Quality | Oxlint |
+| Deployment | Docker, Nginx |
+
+## 기술적 특징
+
+- API 응답을 Zod 스키마로 검증해 서버 데이터의 예기치 않은 형식 변화에 대응합니다.
+- 쿠키 기반 인증 요청과 CSRF 토큰 갱신을 공통 API 계층에서 처리합니다.
+- 인증 상태를 Context로 관리하고, 탭 복귀 시 세션을 다시 확인합니다.
+- `IntersectionObserver` 기반 무한 스크롤로 영화 목록과 검색 결과를 점진적으로 불러옵니다.
+- 요청 취소와 중복 요청 방지를 적용해 화면 전환 및 재요청 과정의 안정성을 높였습니다.
+- 홈 데이터 캐시와 스켈레톤 UI를 활용해 체감 로딩 시간을 줄였습니다.
+- 공통 피드백, 다이얼로그, 토스트 컴포넌트로 오류·빈 상태·사용자 확인 흐름을 일관되게 구성했습니다.
+
+## 폴더 구조
+
+<details>
+<summary><strong>폴더 구조 보기/숨기기</strong></summary>
+
+<br />
+
+```text
+src
+├── api                         # 서버 통신 계층
+│   ├── client.js               # Ky 인스턴스와 API 기본 주소
+│   ├── api.js                  # 공통 요청·오류·CSRF 처리
+│   ├── auth.js                 # 회원가입, 로그인, 로그아웃
+│   ├── movies.js               # 영화 목록, 검색, 상세 조회
+│   ├── reviews.js              # 리뷰 CRUD와 좋아요
+│   └── user.js                 # 사용자 정보 및 계정 관리
+├── components                  # 기능 및 UI 단위 컴포넌트
+│   ├── auth                    # 인증 화면 공통 UI
+│   ├── button                  # 공통 버튼
+│   ├── dialog                  # 확인 다이얼로그
+│   ├── dropdown                # 드롭다운 메뉴
+│   ├── header                  # 헤더, 검색창, 프로필 메뉴
+│   ├── home                    # 배너, 영화 섹션, 홈 상태 UI
+│   ├── input                   # 폼·프로필 이미지 입력
+│   ├── login                   # 로그인 폼
+│   ├── movie                   # 영화 카드, 목록, 상세 UI
+│   ├── review                  # 리뷰 폼, 목록, 아이템
+│   ├── settings                # 프로필·비밀번호 설정 UI
+│   ├── signup                  # 회원가입 폼
+│   └── toast                   # 작업 결과 알림
+├── context
+│   ├── AuthProvider.jsx        # 인증 상태와 세션 관리
+│   └── auth-context.js         # 인증 Context와 전용 훅
+├── hooks                       # 공통 상태 및 비즈니스 로직
+│   ├── useInfiniteMovies.js    # 영화 목록 무한 스크롤
+│   ├── useMovieDetail.js       # 영화 상세 조회
+│   ├── useReviews.js           # 리뷰 상태와 변경 작업
+│   ├── useImagePreview.js      # 이미지 미리보기
+│   └── useToast.js             # 토스트 상태 관리
+├── layout                      # 페이지 공통 레이아웃
+│   ├── GlobalLayout.jsx        # 공통 헤더와 콘텐츠 영역
+│   ├── MainLayout.jsx          # 일반 서비스 화면
+│   ├── AuthLayout.jsx          # 로그인·회원가입 화면
+│   └── SettingsLayout.jsx      # 회원 설정 화면
+├── pages                       # 라우트별 페이지 컴포넌트
+│   ├── HomePage.jsx            # 홈
+│   ├── MovieListPage.jsx       # 전체 영화 목록
+│   ├── MovieDetailPage.jsx     # 영화 상세와 리뷰
+│   ├── SearchPage.jsx          # 영화 검색 결과
+│   ├── LoginPage.jsx           # 로그인
+│   ├── SignupPage.jsx          # 회원가입
+│   ├── ProfileEditPage.jsx     # 프로필 수정
+│   └── PasswordEditPage.jsx    # 비밀번호 변경
+├── schema                      # Zod 스키마
+│   ├── auth.js                 # 인증 폼 검증
+│   ├── movie.js                # 영화 응답 검증
+│   ├── review.js               # 리뷰 폼·응답 검증
+│   ├── user.js                 # 사용자 폼·응답 검증
+│   └── validation.js           # 공통 검증 규칙
+├── services
+│   └── homeMovies.js           # 홈 영화 조회와 메모리 캐시
+├── styles                      # 전역 Sass 스타일
+│   ├── base                    # 초기화, 폰트, 테마
+│   └── variables               # 색상, 크기, 폰트, z-index
+├── utils                       # 공통 유틸리티
+│   ├── authRedirect.js         # 로그인 전후 이동 경로 관리
+│   ├── date.js                 # 날짜 형식 변환
+│   ├── image.js                # 이미지 주소 처리
+│   └── pattern.js              # 정규 표현식
+├── App.jsx                     # 애플리케이션 라우팅
+└── main.jsx                    # React 진입점과 인증 Provider
+```
+
+</details>
+
+## 트러블 슈팅
+
+### 인증 세션과 CSRF 토큰 동기화
+
+쿠키 기반 인증에서는 로그인 성공 직후 사용자 정보 요청과 변경 요청에 필요한 CSRF 토큰의 시점이 어긋날 수 있습니다. 로그인 완료 후 CSRF 토큰을 갱신하고 사용자 정보를 다시 조회하도록 인증 흐름을 구성했습니다. 또한 API에서 인증 만료 응답이 발생하면 전역 이벤트로 인증 상태를 초기화하고 재로그인 안내를 표시합니다.
+
+### 무한 스크롤의 중복 요청과 화면 전환
+
+스크롤 경계에서 관찰 이벤트가 반복되거나 검색어가 바뀌는 동안 이전 요청이 완료되면 목록이 중복되거나 섞일 수 있습니다. 요청 진행 상태를 기준으로 추가 호출을 제한하고 `AbortController`로 불필요해진 요청을 취소해 현재 화면에 해당하는 결과만 반영하도록 처리했습니다.
+
+### 서버 응답과 UI 데이터의 불일치
+
+서버 응답을 그대로 사용하면 누락되거나 형식이 다른 값이 컴포넌트 내부 오류로 이어질 수 있습니다. 영화, 사용자, 리뷰 도메인별 Zod 스키마를 정의하고 API 경계에서 응답을 검증해 잘못된 데이터는 사용자에게 이해하기 쉬운 오류 상태로 전달하도록 구성했습니다.
+## 프로젝트 회고
+
+CINEON은 Vanilla JavaScript로 개발을 시작한 뒤 React로 마이그레이션한
+프로젝트입니다. React를 적용하기 전에 동작 원리를 이해하고자 Virtual
+DOM과 상태 변화에 따른 렌더링 구조를 직접 구현해보았습니다. 이를 통해 상태가
+변경될 때 화면 전체를 다시 만드는 것이 아니라, 변경된 부분을 찾아 실제 DOM에
+반영하는 과정과 선언형 UI의 의미를 이해할 수 있었습니다.
+
+React로 전환하면서 가장 많이 고민한 부분은 `props`와 `state`의 흐름이었습니다.
+여러 컴포넌트가 같은 데이터를 각각 관리하면 상태가 쉽게 어긋날 수 있었기 때문에,
+상태가 필요한 가장 가까운 공통 부모가 데이터를 소유하도록 구성하고 자식
+컴포넌트에는 `props`와 이벤트 핸들러를 전달했습니다. 이 과정에서 단방향 데이터
+흐름이 화면의 변화를 예측하고 오류의 원인을 추적하는 데 중요하다는 점을
+배웠습니다.
+
+기능이 늘어나면서 페이지 컴포넌트가 API 요청, 상태 변경, 사용자 인터랙션까지
+모두 담당하지 않도록 역할을 분리했습니다. 영화와 리뷰 데이터를 다루는 로직은
+커스텀 훅과 서비스 계층으로 옮기고, 컴포넌트는 화면 표현과 사용자 입력에
+집중하도록 구성했습니다. 단순히 파일을 작게 나누는 것보다 상태의 소유자와 변경
+책임을 명확히 정하는 것이 컴포넌트 분리에서 더 중요하다는 것을 깨달았습니다.
+
+UI는 정상적인 데이터가 표시되는 상황뿐 아니라 로딩, 빈 결과, 요청 실패, 재시도,
+중복 요청과 같은 상태도 하나의 기능으로 보고 설계했습니다. 스켈레톤과 피드백
+화면을 제공하고, 리뷰 작성이나 좋아요처럼 인증이 필요한 동작에는 로그인 안내와
+이전 페이지 복귀 흐름을 적용했습니다. 이를 통해 기능의 성공 여부뿐 아니라
+사용자가 현재 상황과 다음 행동을 이해할 수 있도록 만드는 것도 프런트엔드의
+중요한 역할임을 배웠습니다.
+
+또한 서버 응답을 Zod로 검증하고 인증 상태와 API 요청을 공통 계층에서 관리하면서,
+서버 데이터와 UI 상태 사이의 경계를 명확하게 구성하고자 했습니다. 재사용을 위해
+모든 코드를 성급하게 추상화하기보다 실제로 반복되는 상태와 동작을 기준으로
+컴포넌트와 훅을 분리하는 것이 유지보수에 더 도움이 된다는 점도 알게 되었습니다.
+
+이번 프로젝트를 통해 React의 사용법뿐 아니라 상태를 중심으로 UI를 설계하는
+방법과 컴포넌트 간 책임을 나누는 기준을 익힐 수 있었습니다. 이후에는 테스트
+코드를 보완하고 서버 상태 관리 도구를 적용해 데이터 캐싱과 동기화 구조를 더욱
+체계적으로 개선하고 싶습니다.
