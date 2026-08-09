@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   login as requestLogin,
   logout as requestLogout,
@@ -16,6 +16,7 @@ import ConfirmDialog from '@/components/dialog/ConfirmDialog';
 import { AuthContext } from '@/context/auth-context';
 
 export default function AuthProvider({ children }) {
+  const location = useLocation();
   const navigate = useNavigate();
   const [isInitializing, setIsInitializing] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -73,6 +74,12 @@ export default function AuthProvider({ children }) {
   }, [validateSession]);
 
   useEffect(() => {
+    if (isLoggingOut && location.pathname === '/') {
+      setIsLoggingOut(false);
+    }
+  }, [isLoggingOut, location.pathname]);
+
+  useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible' && userRef.current) {
         validateSession();
@@ -108,9 +115,7 @@ export default function AuthProvider({ children }) {
     }
 
     setCurrentUser(null);
-    setIsLoggingOut(false);
-    navigate('/', { replace: true });
-  }, [navigate, setCurrentUser]);
+  }, [setCurrentUser]);
 
   const updateUser = useCallback((updatedUser) => {
     setCurrentUser({

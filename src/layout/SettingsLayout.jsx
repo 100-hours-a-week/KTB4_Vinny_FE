@@ -4,7 +4,7 @@ import { useAuth } from '@/context/auth-context';
 import styles from '@/layout/Layout.module.scss';
 
 export default function SettingsLayout() {
-  const { isInitializing, isLoggedIn } = useAuth();
+  const { isInitializing, isLoggedIn, isLoggingOut } = useAuth();
   const location = useLocation();
 
   if (isInitializing) {
@@ -12,7 +12,9 @@ export default function SettingsLayout() {
   }
 
   if (!isLoggedIn) {
-    return <Navigate to="/login" replace state={{ from: location }} />;
+    return isLoggingOut
+      ? <Navigate to="/" replace />
+      : <Navigate to="/login" replace state={{ from: location }} />;
   }
 
   return (
