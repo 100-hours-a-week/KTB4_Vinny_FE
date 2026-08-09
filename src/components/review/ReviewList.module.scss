@@ -4,13 +4,73 @@
   margin-top: 30px;
 
   h2 {
-    margin: 0 0 18px;
+    margin: 0;
     font-size: 18px;
 
     span {
+      margin-left: 3px;
       color: colors.$color-text-muted;
       font-size: 13px;
     }
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 34px;
+  margin-bottom: 18px;
+}
+
+.sortControl {
+  z-index: 3;
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 90px;
+  height: 34px;
+  padding: 0 10px 0 12px;
+  color: colors.$color-text-muted;
+  background: rgba(colors.$white, 0.04);
+  border: 1px solid rgba(colors.$white, 0.1);
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+
+  &:hover,
+  &:focus-visible,
+  &[aria-expanded='true'] {
+    color: colors.$color-text-primary;
+    border-color: rgba(colors.$white, 0.22);
+  }
+
+  &:focus-visible {
+    outline: 2px solid colors.$color-action-primary;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+  }
+
+  svg {
+    width: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+    transition: transform 150ms ease;
+  }
+
+  &[aria-expanded='true'] svg {
+    transform: rotate(180deg);
   }
 }
 
