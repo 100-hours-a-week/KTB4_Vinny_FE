@@ -7,17 +7,16 @@
   top: 0;
   z-index: zindex.$header;
   min-height: sizes.$header-height;
-  background: rgba(colors.$gray900, 0.86);
+  background: linear-gradient(180deg,
+      #0d1216 0,
+      colors.$color-surface-page 340px) no-repeat;
   border-bottom: 1px solid rgba(colors.$white, 0.08);
-  backdrop-filter: blur(14px);
 }
 
 .inner {
   display: grid;
   grid-template-columns:
-    minmax(max-content, 1fr)
-    minmax(0, 460px)
-    minmax(max-content, 1fr);
+    minmax(max-content, 1fr) minmax(0, 460px) minmax(max-content, 1fr);
   gap: clamp(12px, 2vw, 24px);
   align-items: center;
   min-height: sizes.$header-height;
