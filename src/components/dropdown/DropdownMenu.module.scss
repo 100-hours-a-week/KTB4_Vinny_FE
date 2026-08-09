@@ -1,0 +1,53 @@
+@use '@/styles/variables/colors' as colors;
+
+.container {
+  position: relative;
+}
+
+.menu {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 5px);
+  right: 0;
+  min-width: 112px;
+  padding: 6px;
+  background: colors.$gray700;
+  border: 1px solid rgba(colors.$white, 0.1);
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(colors.$black, 0.45);
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 10px;
+    color: colors.$color-text-primary;
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
+    font-size: 12px;
+    text-align: left;
+    white-space: nowrap;
+
+    &:hover,
+    &:focus-visible {
+      background: colors.$color-surface-hover;
+      outline: none;
+    }
+  }
+
+  .dangerItem {
+    color: colors.$color-danger;
+  }
+}
+
+.checkIcon {
+  width: 14px;
+  fill: none;
+  stroke: colors.$color-action-primary;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}

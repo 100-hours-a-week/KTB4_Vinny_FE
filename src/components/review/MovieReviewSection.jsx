@@ -31,15 +31,20 @@ export default function MovieReviewSection({
     toast,
   } = useToast();
   const {
+    changeSort,
     create,
     error,
     isDeleting,
     isLoading,
     isSaving,
+    isSorting,
+    likingReviewIds,
     reload,
     remove,
     reviews,
+    sort,
     totalReviews,
+    toggleLike,
     update,
   } = useReviews({ tmdbMovieId });
   const hasOwnReview = reviews.some((review) => review.isOwner);
@@ -89,6 +94,31 @@ export default function MovieReviewSection({
     });
   };
 
+  const handleLike = async (review) => {
+    if (!isLoggedIn) {
+      setIsLoginDialogOpen(true);
+      return;
+    }
+
+    closeToast();
+
+    try {
+      await toggleLike(review.reviewId);
+    } catch (error) {
+      showError(error?.message || '리뷰 좋아요 요청에 실패했습니다.');
+    }
+  };
+
+  const handleSortChange = async (nextSort) => {
+    closeToast();
+
+    try {
+      await changeSort(nextSort);
+    } catch (error) {
+      showError(error?.message || '리뷰 정렬에 실패했습니다.');
+    }
+  };
+
   const handleDelete = async () => {
     if (!reviewToDelete || !isLoggedIn) {
       return;
@@ -133,10 +163,15 @@ export default function MovieReviewSection({
       <ReviewList
         errorMessage={listError}
         isLoading={isLoading}
+        isSorting={isSorting}
+        likingReviewIds={likingReviewIds}
         onDelete={setReviewToDelete}
         onEdit={handleEdit}
+        onLike={handleLike}
         onRetry={() => reload().catch(() => {})}
+        onSortChange={handleSortChange}
         reviews={reviews}
+        sort={sort}
         totalReviews={totalReviews}
       />
 
