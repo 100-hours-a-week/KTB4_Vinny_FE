@@ -1,18 +1,28 @@
-import { useCallback, useEffect, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   createReview as requestCreateReview,
   deleteReview as requestDeleteReview,
   getReviews,
+  toggleReviewLike as requestToggleReviewLike,
   updateReview as requestUpdateReview,
 } from '@/api/reviews';
 
 export default function useReviews({ tmdbMovieId }) {
   const [reviews, setReviews] = useState([]);
   const [totalReviews, setTotalReviews] = useState(0);
+  const [sort, setSort] = useState('latest');
   const [isLoading, setIsLoading] = useState(true);
+  const [isSorting, setIsSorting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [likingReviewIds, setLikingReviewIds] = useState(() => new Set());
   const [error, setError] = useState(null);
+  const sortRef = useRef('latest');
 
   const applyReviewList = useCallback((data) => {
     setReviews(data.reviews);
@@ -23,6 +33,7 @@ export default function useReviews({ tmdbMovieId }) {
     setErrorOnFailure = true,
     showLoading = true,
     signal,
+    sort: requestedSort,
   } = {}) => {
     if (showLoading) {
       setIsLoading(true);
@@ -30,7 +41,10 @@ export default function useReviews({ tmdbMovieId }) {
     setError(null);
 
     try {
-      const data = await getReviews(tmdbMovieId, { signal });
+      const data = await getReviews(tmdbMovieId, {
+        signal,
+        sort: requestedSort || sortRef.current,
+      });
       applyReviewList(data);
       return data;
     } catch (error) {
@@ -48,7 +62,9 @@ export default function useReviews({ tmdbMovieId }) {
   useEffect(() => {
     const controller = new AbortController();
 
-    reload({ signal: controller.signal }).catch(() => {});
+    sortRef.current = 'latest';
+    setSort('latest');
+    reload({ signal: controller.signal, sort: 'latest' }).catch(() => {});
     return () => controller.abort();
   }, [reload]);
 
@@ -93,16 +109,75 @@ export default function useReviews({ tmdbMovieId }) {
     }
   };
 
+  const changeSort = async (nextSort) => {
+    if (nextSort === sort) {
+      return;
+    }
+
+    setIsSorting(true);
+
+    try {
+      const data = await getReviews(tmdbMovieId, { sort: nextSort });
+      applyReviewList(data);
+      sortRef.current = nextSort;
+      setSort(nextSort);
+    } finally {
+      setIsSorting(false);
+    }
+  };
+
+  const toggleLike = async (reviewId) => {
+    setLikingReviewIds((currentIds) => new Set(currentIds).add(reviewId));
+
+    try {
+      const like = await requestToggleReviewLike(tmdbMovieId, reviewId);
+      setReviews((currentReviews) => currentReviews.map((review) => (
+        review.reviewId === reviewId
+          ? {
+            ...review,
+            isLiked: like.liked,
+            likeCount: like.likeCount,
+          }
+          : review
+      )));
+
+      if (sortRef.current === 'likes') {
+        try {
+          const data = await getReviews(tmdbMovieId, { sort: 'likes' });
+
+          if (sortRef.current === 'likes') {
+            applyReviewList(data);
+          }
+        } catch {
+          // 좋아요 요청은 성공했으므로 갱신된 상태를 유지한다.
+        }
+      }
+
+      return like;
+    } finally {
+      setLikingReviewIds((currentIds) => {
+        const nextIds = new Set(currentIds);
+        nextIds.delete(reviewId);
+        return nextIds;
+      });
+    }
+  };
+
   return {
+    changeSort,
     create,
     error,
     isDeleting,
     isLoading,
     isSaving,
+    isSorting,
+    likingReviewIds,
     reload,
     remove,
     reviews,
+    sort,
     totalReviews,
+    toggleLike,
     update,
   };
 }

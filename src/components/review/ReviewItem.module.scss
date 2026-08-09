@@ -7,7 +7,7 @@
   align-items: start;
   gap: 24px;
   min-height: 126px;
-  padding: 20px 22px;
+  padding: 22px;
   background: rgba(colors.$white, 0.035);
   border: 1px solid rgba(colors.$white, 0.08);
   border-radius: 10px;
@@ -82,14 +82,100 @@
   }
 }
 
+.body {
+  display: flex;
+  align-self: stretch;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
 .content {
-  margin: 2px 0 0;
+  margin: -2px 0 0;
   color: colors.$gray100;
   font-size: 13px;
   font-weight: 600;
   line-height: 1.75;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
+}
+
+.contentCollapsed {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+}
+
+.contentToggle {
+  align-self: flex-start;
+  padding: 0;
+  color: colors.$color-text-muted;
+  background: transparent;
+  border: 0;
+  font-size: 11px;
+  font-weight: 650;
+
+  &:hover,
+  &:focus-visible {
+    color: colors.$color-text-primary;
+  }
+
+  &:focus-visible {
+    outline: 2px solid colors.$color-action-primary;
+    outline-offset: 3px;
+  }
+}
+
+.likeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 5px;
+  width: fit-content;
+  height: 26px;
+  margin-top: auto;
+  padding: 0;
+  color: colors.$color-text-muted;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+
+  svg {
+    width: 15px;
+    fill: transparent;
+    stroke: currentColor;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+  }
+}
+
+.likeButton {
+
+  &:hover,
+  &:focus-visible {
+    color: colors.$color-text-primary;
+  }
+
+  &:focus-visible {
+    outline: 2px solid colors.$color-action-primary;
+    outline-offset: 2px;
+  }
+
+  &[aria-pressed='true'] {
+    color: colors.$color-danger;
+
+    svg {
+      fill: currentColor;
+    }
+  }
+
+  &:disabled {
+    opacity: 0.6;
+  }
 }
 
 .menuWrap {
@@ -121,46 +207,12 @@
   }
 }
 
-.menu {
-  position: absolute;
-  z-index: 2;
-  top: calc(100% + 5px);
-  right: 0;
-  width: 108px;
-  padding: 6px;
-  background: colors.$gray700;
-  border: 1px solid rgba(colors.$white, 0.1);
-  border-radius: 8px;
-  box-shadow: 0 12px 28px rgba(colors.$black, 0.45);
-
-  button {
-    width: 100%;
-    padding: 9px 10px;
-    color: colors.$color-text-primary;
-    background: transparent;
-    border: 0;
-    border-radius: 5px;
-    font-size: 12px;
-    text-align: left;
-
-    &:hover,
-    &:focus-visible {
-      background: colors.$color-surface-hover;
-      outline: none;
-    }
-  }
-
-  .deleteButton {
-    color: colors.$color-danger;
-  }
-}
-
 @media (max-width: 700px) {
   .item {
-    grid-template-columns: minmax(0, 1fr) 34px;
+    grid-template-columns: minmax(0, 1fr) auto;
   }
 
-  .content {
+  .body {
     grid-column: 1 / -1;
   }
 
