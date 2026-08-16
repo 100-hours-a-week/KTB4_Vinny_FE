@@ -7,6 +7,28 @@
 html {
   min-height: 100%;
   background: colors.$color-surface-page;
+  scrollbar-color: colors.$gray300 colors.$color-surface-page;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: colors.$color-surface-page;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: colors.$gray300;
+    background-clip: padding-box;
+    border: 2px solid colors.$color-surface-page;
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: colors.$color-action-primary;
+    background-clip: padding-box;
+  }
 }
 
 body {

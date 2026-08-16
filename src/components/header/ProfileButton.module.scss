@@ -1,15 +1,25 @@
 @use '@/styles/variables/colors' as colors;
 
-.profileLink {
+.profileMenu {
+  justify-self: end;
+}
+
+.profileButton {
   display: inline-grid;
   place-items: center;
-  justify-self: end;
+  padding: 0;
+  background: transparent;
+  border: 0;
   border-radius: 50%;
 
   &:focus-visible {
     outline: 2px solid colors.$color-action-primary;
     outline-offset: 3px;
   }
+}
+
+.menu {
+  min-width: 142px;
 }
 
 .avatar {

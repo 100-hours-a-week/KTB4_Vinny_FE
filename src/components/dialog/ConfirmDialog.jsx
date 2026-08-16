@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useId, useRef } from 'react';
 import Button from '@/components/button/Button';
+import Dialog from '@/components/dialog/Dialog';
 import styles from '@/components/dialog/ConfirmDialog.module.scss';
 
 export default function ConfirmDialog({
@@ -13,38 +14,23 @@ export default function ConfirmDialog({
   onCancel,
   onConfirm,
 }) {
-  const dialogRef = useRef(null);
   const titleRef = useRef(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-
-    if (open && !dialog.open) {
-      dialog.showModal();
-      titleRef.current?.focus({ preventScroll: true });
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
-
-  const handleCancel = (event) => {
-    event.preventDefault();
-
-    if (!isPending) {
-      (onCancel ?? onConfirm)();
-    }
-  };
+  const generatedId = useId();
+  const titleId = `confirm-dialog-title-${generatedId}`;
+  const descriptionId = `confirm-dialog-description-${generatedId}`;
 
   return (
-    <dialog
-      ref={dialogRef}
+    <Dialog
+      aria-labelledby={titleId}
+      aria-describedby={descriptionId}
       className={styles.dialog}
-      aria-labelledby="confirm-dialog-title"
-      aria-describedby="confirm-dialog-description"
-      onCancel={handleCancel}
+      initialFocusRef={titleRef}
+      isDismissible={!isPending && (showCancel || Boolean(onCancel))}
+      onClose={onCancel ?? onConfirm}
+      open={open}
     >
-      <h2 id="confirm-dialog-title" ref={titleRef} tabIndex={-1}>{title}</h2>
-      <p id="confirm-dialog-description">{description}</p>
+      <h2 id={titleId} ref={titleRef} tabIndex={-1}>{title}</h2>
+      <p id={descriptionId}>{description}</p>
       <div className={`${styles.actions} ${!showCancel ? styles.singleAction : ''}`}>
         {showCancel ? (
           <Button
@@ -64,6 +50,6 @@ export default function ConfirmDialog({
           {isPending ? '처리 중...' : confirmLabel}
         </Button>
       </div>
-    </dialog>
+    </Dialog>
   );
 }
