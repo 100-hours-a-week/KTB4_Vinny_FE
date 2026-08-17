@@ -50,10 +50,13 @@ export async function deleteReview(reviewId) {
   });
 }
 
-export async function toggleReviewLike(tmdbMovieId, reviewId) {
+export async function setReviewLike(tmdbMovieId, reviewId, liked, options) {
   const data = await request(
     `movies/${tmdbMovieId}/reviews/${reviewId}/likes`,
-    { method: 'POST' },
+    {
+      ...options,
+      method: liked ? 'PUT' : 'DELETE',
+    },
   );
   const result = reviewLikeSchema.safeParse(data);
 

@@ -103,7 +103,7 @@ export default function MovieReviewSection({
     closeToast();
 
     try {
-      await toggleLike(review.reviewId);
+      await toggleLike(review);
     } catch (error) {
       showError(error?.message || '리뷰 좋아요 요청에 실패했습니다.');
     }
