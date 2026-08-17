@@ -3,6 +3,7 @@ import {
   getReviews,
   setReviewLike as requestSetReviewLike,
 } from '@/api/reviews';
+import { getOptimisticReviewLike } from '@/utils/reviewLike';
 
 export default function useReviewLikes({
   applyReviewList,
@@ -40,16 +41,25 @@ export default function useReviewLikes({
         return review;
       }
 
-      const countAdjustment = sync.desiredLiked === sync.confirmedLiked
-        ? 0
-        : sync.desiredLiked ? 1 : -1;
-
       return {
         ...review,
-        isLiked: sync.desiredLiked,
-        likeCount: Math.max(0, sync.confirmedCount + countAdjustment),
+        ...getOptimisticReviewLike(sync),
       };
     }));
+  };
+
+  const reconcileLike = async (reviewId, sync) => {
+    const data = await getReviews(tmdbMovieId, {
+      signal: sync.controller.signal,
+      sort: getSort(),
+    });
+
+    if (!isCurrentSync(reviewId, sync)) {
+      return false;
+    }
+
+    applyReviewList(data);
+    return true;
   };
 
   const syncLike = async (reviewId, sync) => {
@@ -113,8 +123,18 @@ export default function useReviewLikes({
       }
 
       if (isCurrentSync(reviewId, sync)) {
-        sync.desiredLiked = sync.confirmedLiked;
-        renderDesiredLike(reviewId, sync);
+        try {
+          await reconcileLike(reviewId, sync);
+        } catch (reconciliationError) {
+          if (reconciliationError.name === 'AbortError') {
+            return;
+          }
+
+          if (isCurrentSync(reviewId, sync)) {
+            sync.desiredLiked = sync.confirmedLiked;
+            renderDesiredLike(reviewId, sync);
+          }
+        }
       }
 
       throw error;
@@ -130,26 +150,26 @@ export default function useReviewLikes({
     }
   };
 
-  const toggleLike = (review) => {
-    let sync = likeSyncsRef.current.get(review.reviewId);
+  const toggleLike = ({ reviewId, isLiked, likeCount }) => {
+    let sync = likeSyncsRef.current.get(reviewId);
 
     if (!sync) {
       sync = {
-        confirmedCount: review.likeCount,
-        confirmedLiked: review.isLiked,
+        confirmedCount: likeCount,
+        confirmedLiked: isLiked,
         controller: new AbortController(),
-        desiredLiked: review.isLiked,
+        desiredLiked: isLiked,
         generation: generationRef.current,
         promise: null,
       };
-      likeSyncsRef.current.set(review.reviewId, sync);
+      likeSyncsRef.current.set(reviewId, sync);
     }
 
     sync.desiredLiked = !sync.desiredLiked;
-    renderDesiredLike(review.reviewId, sync);
+    renderDesiredLike(reviewId, sync);
 
     if (!sync.promise) {
-      sync.promise = syncLike(review.reviewId, sync);
+      sync.promise = syncLike(reviewId, sync);
     }
 
     return sync.promise;
