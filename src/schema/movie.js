@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const tmdbMovieIdSchema = z.string().regex(/^\d+$/);
+export const tmdbMovieIdSchema = z.coerce.string().regex(/^\d+$/);
 
 export const featuredMovieSchema = z.object({
   tmdbMovieId: tmdbMovieIdSchema,
@@ -29,7 +29,7 @@ export const featuredMovieListSchema = createMovieListSchema(featuredMovieSchema
 export const movieCardListSchema = createMovieListSchema(movieCardSchema);
 
 export const movieDetailSchema = z.object({
-  tmdbMovieId: z.coerce.number().int().positive(),
+  tmdbMovieId: tmdbMovieIdSchema,
   title: z.string().min(1),
   overview: z.string(),
   rating: z.number().min(0).max(5),
