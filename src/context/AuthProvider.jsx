@@ -11,7 +11,7 @@ import {
   login as requestLogin,
   logout as requestLogout,
 } from '@/api/auth';
-import { AUTH_UNAUTHORIZED_EVENT } from '@/api/api';
+import { ApiError, AUTH_UNAUTHORIZED_EVENT } from '@/api/api';
 import { getUser } from '@/api/user';
 import ConfirmDialog from '@/components/dialog/ConfirmDialog';
 import { AuthContext } from '@/context/auth-context';
@@ -56,6 +56,11 @@ export default function AuthProvider({ children }) {
   }, [clearUserQueries, setCurrentUser]);
 
   const validateSession = useCallback(async () => {
+    if (!navigator.onLine) {
+      setIsInitializing(false);
+      return userRef.current;
+    }
+
     if (validationPromiseRef.current) {
       return validationPromiseRef.current;
     }
@@ -65,10 +70,14 @@ export default function AuthProvider({ children }) {
         setCurrentUser(nextUser);
         return nextUser;
       })
-      .catch(() => {
-        clearUserQueries();
-        setCurrentUser(null);
-        return null;
+      .catch((error) => {
+        if (error instanceof ApiError && error.status === 401) {
+          clearUserQueries();
+          setCurrentUser(null);
+          return null;
+        }
+
+        return userRef.current;
       })
       .finally(() => {
         validationPromiseRef.current = null;
@@ -91,14 +100,24 @@ export default function AuthProvider({ children }) {
 
   useEffect(() => {
     const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible' && userRef.current) {
+      if (
+        document.visibilityState === 'visible'
+        && navigator.onLine
+        && userRef.current
+      ) {
         validateSession();
       }
     };
 
+    const handleOnline = () => {
+      validateSession();
+    };
+
     document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('online', handleOnline);
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('online', handleOnline);
     };
   }, [validateSession]);
 
