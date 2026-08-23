@@ -12,6 +12,7 @@ import MovieListPage from '@/pages/MovieListPage';
 import SearchPage from '@/pages/SearchPage';
 import ProfileEditPage from '@/pages/ProfileEditPage';
 import PasswordEditPage from '@/pages/PasswordEditPage';
+import WatchlistsPage from '@/pages/WatchlistsPage';
 
 function App() {
 
@@ -28,6 +29,7 @@ function App() {
             <Route path="/movies" element={<MovieListPage />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/movies/:tmdbMovieId" element={<MovieDetailPage />} />
+            <Route path="/watchlists" element={<WatchlistsPage />} />
           </Route>
           <Route path="/settings" element={<SettingsLayout />}>
             <Route index element={<Navigate to="profile" replace />} />

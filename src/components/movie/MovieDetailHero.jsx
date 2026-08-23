@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { getMovieImageUrl } from '@/utils/image';
+import MovieWatchlistButton from '@/components/watchlist/MovieWatchlistButton';
 import styles from '@/components/movie/MovieDetailHero.module.scss';
 
 function getReleaseYear(releaseDate) {
@@ -16,7 +17,7 @@ function getReleaseYear(releaseDate) {
   return '';
 }
 
-export default function MovieDetailHero({ movie }) {
+export default function MovieDetailHero({ movie, onMovieChange }) {
   const [hasPosterError, setHasPosterError] = useState(false);
   const [hasBackdropError, setHasBackdropError] = useState(false);
   const posterUrl = getMovieImageUrl(movie.posterPath, 'w500');
@@ -94,6 +95,7 @@ export default function MovieDetailHero({ movie }) {
           <p className={movie.overview ? styles.overview : styles.emptyOverview}>
             {movie.overview || '등록된 줄거리가 없습니다.'}
           </p>
+          <MovieWatchlistButton movie={movie} onMovieChange={onMovieChange} />
         </div>
       </section>
     </article>

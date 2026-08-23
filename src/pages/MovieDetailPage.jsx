@@ -31,7 +31,7 @@ export default function MovieDetailPage() {
 
   return (
     <>
-      <MovieDetailHero movie={movie} />
+      <MovieDetailHero movie={movie} onMovieChange={refresh} />
       <MovieReviewSection
         onMovieChange={refresh}
         tmdbMovieId={tmdbMovieId}

@@ -1,0 +1,154 @@
+@use '@/styles/variables/colors' as colors;
+
+.dialog {
+  width: min(520px, calc(100% - 32px));
+  max-height: min(720px, calc(100vh - 48px));
+  padding: 0;
+  overflow: auto;
+  scrollbar-color: colors.$gray300 transparent;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: colors.$gray300;
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: colors.$color-action-primary;
+  }
+}
+
+.dialogHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 24px 18px;
+  border-bottom: 1px solid rgba(colors.$white, 0.1);
+
+  p,
+  h2 { margin: 0; }
+
+  p {
+    margin-bottom: 5px;
+    color: colors.$color-action-primary;
+    font-size: 11px;
+    font-weight: 850;
+  }
+
+  h2 { font-size: 20px; outline: none; }
+
+  button {
+    align-self: start;
+    padding: 0;
+    color: colors.$color-text-muted;
+    background: none;
+    border: 0;
+    font-size: 25px;
+
+    &:disabled { opacity: 0.45; }
+  }
+}
+
+.list {
+  display: grid;
+  gap: 4px;
+  max-height: 310px;
+  padding: 16px 20px;
+  overflow: auto;
+  scrollbar-color: colors.$gray300 transparent;
+  scrollbar-width: thin;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: colors.$gray300;
+    border-radius: 999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: colors.$color-action-primary;
+  }
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+
+    &:hover { background: colors.$color-surface-hover; }
+    input { width: 17px; height: 17px; accent-color: colors.$color-action-primary; }
+    small { margin-left: auto; color: colors.$color-text-muted; }
+  }
+}
+
+.empty,
+.feedback {
+  margin: 0;
+  padding: 28px 24px;
+  color: colors.$color-text-muted;
+  text-align: center;
+}
+
+.feedback button {
+  color: colors.$color-action-primary;
+  background: transparent;
+  border: 0;
+}
+
+.createForm {
+  padding: 18px 24px 24px;
+  border-top: 1px solid rgba(colors.$white, 0.1);
+
+  > label { display: block; margin-bottom: 9px; font-size: 12px; font-weight: 800; }
+  > div { display: flex; gap: 8px; }
+
+  input {
+    min-width: 0;
+    flex: 1;
+    padding: 0 12px;
+    color: colors.$color-text-primary;
+    background: colors.$gray900;
+    border: 1px solid colors.$color-border-default;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+
+    &::placeholder {
+      color: colors.$color-text-muted;
+      opacity: 0.75;
+    }
+
+    &:focus-visible {
+      border-color: colors.$color-action-primary;
+      box-shadow: 0 0 0 2px rgba(colors.$color-action-primary, 0.12);
+    }
+  }
+
+  p { margin: 8px 0 0; color: colors.$color-danger; font-size: 12px; }
+}
+
+@media (max-width: 560px) {
+  .createForm > div { align-items: stretch; flex-direction: column; }
+  .createForm input { min-height: 42px; }
+}

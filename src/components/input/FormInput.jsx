@@ -21,18 +21,20 @@ export default function FormInput({
           {label}
         </label>
       )}
-      <input
-        {...inputProps}
-        id={inputId}
-        className={[
-          styles.input,
-          inputClassName,
-        ]
-          .filter(Boolean)
-          .join(' ')}
-        aria-describedby={error ? messageId : undefined}
-        aria-invalid={hasError}
-      />
+      <div className={styles.inputShell}>
+        <input
+          {...inputProps}
+          id={inputId}
+          className={[
+            styles.input,
+            inputClassName,
+          ]
+            .filter(Boolean)
+            .join(' ')}
+          aria-describedby={error ? messageId : undefined}
+          aria-invalid={hasError}
+        />
+      </div>
       <p
         className={[
           styles.error,
