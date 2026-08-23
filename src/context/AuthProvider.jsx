@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocation, useNavigate } from 'react-router-dom';
 import {
   login as requestLogin,
@@ -14,16 +15,23 @@ import { AUTH_UNAUTHORIZED_EVENT } from '@/api/api';
 import { getUser } from '@/api/user';
 import ConfirmDialog from '@/components/dialog/ConfirmDialog';
 import { AuthContext } from '@/context/auth-context';
+import { queryKeys } from '@/query/queryKeys';
 
 export default function AuthProvider({ children }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isInitializing, setIsInitializing] = useState(true);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isSessionExpired, setIsSessionExpired] = useState(false);
   const [user, setUser] = useState(null);
   const userRef = useRef(null);
   const validationPromiseRef = useRef(null);
+
+  const clearUserQueries = useCallback(() => {
+    queryClient.cancelQueries({ queryKey: queryKeys.users });
+    queryClient.removeQueries({ queryKey: queryKeys.users });
+  }, [queryClient]);
 
   const setCurrentUser = useCallback((nextUser) => {
     userRef.current = nextUser;
@@ -36,6 +44,7 @@ export default function AuthProvider({ children }) {
         return;
       }
 
+      clearUserQueries();
       setCurrentUser(null);
       setIsSessionExpired(true);
     };
@@ -44,7 +53,7 @@ export default function AuthProvider({ children }) {
     return () => {
       window.removeEventListener(AUTH_UNAUTHORIZED_EVENT, handleUnauthorized);
     };
-  }, [setCurrentUser]);
+  }, [clearUserQueries, setCurrentUser]);
 
   const validateSession = useCallback(async () => {
     if (validationPromiseRef.current) {
@@ -57,6 +66,7 @@ export default function AuthProvider({ children }) {
         return nextUser;
       })
       .catch(() => {
+        clearUserQueries();
         setCurrentUser(null);
         return null;
       })
@@ -67,7 +77,7 @@ export default function AuthProvider({ children }) {
 
     validationPromiseRef.current = validationPromise;
     return validationPromise;
-  }, [setCurrentUser]);
+  }, [clearUserQueries, setCurrentUser]);
 
   useEffect(() => {
     validateSession();
@@ -114,8 +124,9 @@ export default function AuthProvider({ children }) {
       }
     }
 
+    clearUserQueries();
     setCurrentUser(null);
-  }, [setCurrentUser]);
+  }, [clearUserQueries, setCurrentUser]);
 
   const updateUser = useCallback((updatedUser) => {
     setCurrentUser({

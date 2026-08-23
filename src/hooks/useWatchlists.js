@@ -1,76 +1,88 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useMemo } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createWatchlist,
   deleteWatchlist,
   getWatchlists,
   updateWatchlist,
 } from '@/api/watchlists';
+import { useAuth } from '@/context/auth-context';
+import { queryKeys } from '@/query/queryKeys';
+
+const WATCHLISTS_STALE_TIME = 5 * 60 * 1000;
 
 export default function useWatchlists({ enabled = true } = {}) {
-  const [watchlists, setWatchlists] = useState([]);
-  const [isLoading, setIsLoading] = useState(enabled);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [retryCount, setRetryCount] = useState(0);
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const userKey = user?.email ?? '';
+  const watchlistsQueryKey = useMemo(
+    () => queryKeys.watchlists(userKey),
+    [userKey],
+  );
+  const {
+    data,
+    error,
+    isLoading,
+    refetch,
+  } = useQuery({
+    enabled: enabled && Boolean(userKey),
+    queryFn: ({ signal }) => getWatchlists({ signal }),
+    queryKey: watchlistsQueryKey,
+    retry: false,
+    staleTime: WATCHLISTS_STALE_TIME,
+  });
 
-  useEffect(() => {
-    if (!enabled) {
-      setIsLoading(false);
-      return undefined;
-    }
+  const { mutateAsync: create } = useMutation({
+    mutationFn: (name) => createWatchlist(name),
+    onSuccess: (created) => {
+      queryClient.setQueryData(watchlistsQueryKey, (current) => (
+        current
+          ? { watchlists: [...current.watchlists, created] }
+          : current
+      ));
+    },
+  });
 
-    const controller = new AbortController();
+  const { mutateAsync: update } = useMutation({
+    mutationFn: ({ name, watchlistId }) => updateWatchlist(watchlistId, name),
+    onSuccess: (updated, { watchlistId }) => {
+      queryClient.setQueryData(watchlistsQueryKey, (current) => (
+        current
+          ? {
+            watchlists: current.watchlists.map((watchlist) => (
+              watchlist.watchlistId === watchlistId ? updated : watchlist
+            )),
+          }
+          : current
+      ));
+    },
+  });
 
-    async function load() {
-      setIsLoading(true);
-      setErrorMessage('');
-
-      try {
-        const data = await getWatchlists({ signal: controller.signal });
-        setWatchlists(data.watchlists);
-      } catch (error) {
-        if (error.name !== 'AbortError') {
-          setErrorMessage(error.message || '워치리스트를 불러오지 못했습니다.');
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    load();
-    return () => controller.abort();
-  }, [enabled, retryCount]);
-
-  const create = useCallback(async (name) => {
-    const created = await createWatchlist(name);
-    setWatchlists((current) => [...current, created]);
-    return created;
-  }, []);
-
-  const update = useCallback(async (watchlistId, name) => {
-    const updated = await updateWatchlist(watchlistId, name);
-    setWatchlists((current) => current.map((watchlist) => (
-      watchlist.watchlistId === watchlistId ? updated : watchlist
-    )));
-    return updated;
-  }, []);
-
-  const remove = useCallback(async (watchlistId) => {
-    await deleteWatchlist(watchlistId);
-    setWatchlists((current) => current.filter(
-      (watchlist) => watchlist.watchlistId !== watchlistId,
-    ));
-  }, []);
+  const { mutateAsync: remove } = useMutation({
+    mutationFn: (watchlistId) => deleteWatchlist(watchlistId),
+    onSuccess: (_, watchlistId) => {
+      queryClient.setQueryData(watchlistsQueryKey, (current) => (
+        current
+          ? {
+            watchlists: current.watchlists.filter(
+              (watchlist) => watchlist.watchlistId !== watchlistId,
+            ),
+          }
+          : current
+      ));
+      queryClient.removeQueries({
+        queryKey: queryKeys.watchlistMovies(userKey, watchlistId),
+      });
+    },
+  });
 
   return {
     create,
-    errorMessage,
+    errorMessage: error?.message || '',
     isLoading,
     remove,
-    retry: () => setRetryCount((count) => count + 1),
-    setWatchlists,
+    retry: refetch,
     update,
-    watchlists,
+    watchlists: data?.watchlists ?? [],
   };
 }

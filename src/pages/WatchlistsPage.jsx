@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
-import { removeMovieFromWatchlist } from '@/api/watchlists';
 import Button from '@/components/button/Button';
 import ConfirmDialog from '@/components/dialog/ConfirmDialog';
 import MovieFeedback from '@/components/movie/MovieFeedback';
@@ -9,6 +8,7 @@ import Toast from '@/components/toast/Toast';
 import WatchlistMovieCard from '@/components/watchlist/WatchlistMovieCard';
 import { useAuth } from '@/context/auth-context';
 import useToast from '@/hooks/useToast';
+import useWatchlistMovieMutations from '@/hooks/useWatchlistMovieMutations';
 import useWatchlistMovies, { WATCHLIST_MOVIES_PER_PAGE } from '@/hooks/useWatchlistMovies';
 import useWatchlists from '@/hooks/useWatchlists';
 import {
@@ -34,6 +34,7 @@ export default function WatchlistsPage() {
   const [watchlistToDelete, setWatchlistToDelete] = useState(null);
   const [removingMovieIds, setRemovingMovieIds] = useState(new Set());
   const { closeToast, showError, showSuccess, toast } = useToast();
+  const { removeMovie } = useWatchlistMovieMutations();
   const {
     create,
     errorMessage: listError,
@@ -48,7 +49,6 @@ export default function WatchlistsPage() {
     errorMessage: moviesError,
     isLoading: isMoviesLoading,
     movies,
-    reload: reloadMovies,
     retry: retryMovies,
     totalCount,
   } = useWatchlistMovies(selectedId, currentPage);
@@ -151,7 +151,10 @@ export default function WatchlistsPage() {
     if (!validation.value) return;
     setIsSavingName(true);
     try {
-      await update(selectedWatchlist.watchlistId, validation.value);
+      await update({
+        name: validation.value,
+        watchlistId: selectedWatchlist.watchlistId,
+      });
       setRenameName('');
       setIsRenaming(false);
       showSuccess('워치리스트 이름을 변경했습니다.');
@@ -177,11 +180,12 @@ export default function WatchlistsPage() {
   const handleRemoveMovie = async (movie) => {
     setRemovingMovieIds((current) => new Set(current).add(movie.tmdbMovieId));
     try {
-      await removeMovieFromWatchlist(selectedId, movie.tmdbMovieId);
+      await removeMovie({
+        tmdbMovieId: movie.tmdbMovieId,
+        watchlistId: selectedId,
+      });
       if (movies.length === 1 && currentPage > 1) {
         selectPage(currentPage - 1);
-      } else {
-        reloadMovies();
       }
       showSuccess('워치리스트에서 영화를 제거했습니다.');
     } catch (error) {
