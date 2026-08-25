@@ -4,6 +4,7 @@ import { useAuth } from '@/context/auth-context';
 import { hasQueryKeyPrefix, queryKeys } from '@/query/queryKeys';
 
 export const WATCHLIST_MOVIES_PER_PAGE = 8;
+const WATCHLIST_MOVIES_STALE_TIME = 5 * 60 * 1000;
 
 export default function useWatchlistMovies(watchlistId, page) {
   const { user } = useAuth();
@@ -17,6 +18,7 @@ export default function useWatchlistMovies(watchlistId, page) {
     error,
     isFetching,
     isLoading,
+    isPlaceholderData,
     refetch,
   } = useQuery({
     enabled: Boolean(userKey && watchlistId),
@@ -38,11 +40,13 @@ export default function useWatchlistMovies(watchlistId, page) {
       WATCHLIST_MOVIES_PER_PAGE,
     ),
     retry: false,
+    staleTime: WATCHLIST_MOVIES_STALE_TIME,
   });
 
   return {
     errorMessage: error?.message || '',
-    isLoading: isLoading || isFetching,
+    isLoading,
+    isPageLoading: isFetching && isPlaceholderData,
     movies: data?.movies ?? [],
     retry: refetch,
     totalCount: data?.totalCount ?? 0,

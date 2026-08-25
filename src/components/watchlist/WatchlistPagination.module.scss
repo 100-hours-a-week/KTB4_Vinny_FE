@@ -1,0 +1,45 @@
+@use '@/styles/variables/colors' as colors;
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 48px;
+
+  button {
+    min-width: 36px;
+    min-height: 36px;
+    padding: 0 10px;
+    color: colors.$color-text-muted;
+    background: transparent;
+    border: 1px solid colors.$color-border-default;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 750;
+
+    &:hover,
+    &:focus-visible,
+    &[aria-current='page'] {
+      color: colors.$color-action-primary;
+      border-color: colors.$color-action-primary;
+      outline: none;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+  }
+}
+
+@media (max-width: 500px) {
+  .pagination {
+    gap: 4px;
+
+    button {
+      min-width: 32px;
+      padding-inline: 7px;
+    }
+  }
+}
