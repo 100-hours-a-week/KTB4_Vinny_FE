@@ -1,0 +1,61 @@
+@use '@/styles/variables/colors' as colors;
+
+.page {
+  padding-block: 36px 90px;
+}
+
+.pageHeader {
+  margin-bottom: 24px;
+
+  h1,
+  span {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 30px;
+    letter-spacing: -0.04em;
+  }
+
+  span {
+    display: block;
+    margin-top: 8px;
+    color: colors.$color-text-muted;
+    font-size: 13px;
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  min-height: 720px;
+  overflow: hidden;
+  background: rgba(colors.$white, 0.025);
+  border: 1px solid rgba(colors.$white, 0.09);
+  border-radius: 14px;
+}
+
+.content {
+  min-width: 0;
+  padding: 28px 30px 58px;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .page {
+    padding-block: 28px 60px;
+  }
+
+  .layout {
+    display: block;
+  }
+
+  .content {
+    padding-inline: 20px;
+  }
+}

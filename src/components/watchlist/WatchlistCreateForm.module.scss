@@ -1,0 +1,59 @@
+@use '@/styles/variables/colors' as colors;
+
+.form {
+  display: grid;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(colors.$white, 0.1);
+
+  label {
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  input {
+    min-width: 0;
+    min-height: 39px;
+    padding: 0 11px;
+    color: colors.$color-text-primary;
+    background: colors.$gray900;
+    border: 1px solid colors.$color-border-default;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+
+    &::placeholder {
+      color: colors.$color-text-muted;
+      opacity: 0.75;
+    }
+
+    &:focus-visible {
+      border-color: colors.$color-action-primary;
+      box-shadow: 0 0 0 2px rgba(colors.$color-action-primary, 0.12);
+    }
+  }
+
+  p {
+    margin: 0;
+    color: colors.$color-danger;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+}
+
+@media (max-width: 680px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+
+    label,
+    p {
+      grid-column: 1 / -1;
+    }
+  }
+}

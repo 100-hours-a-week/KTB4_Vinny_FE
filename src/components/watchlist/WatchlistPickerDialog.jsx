@@ -1,10 +1,7 @@
 import { useRef, useState } from 'react';
-import {
-  addMovieToWatchlist,
-  removeMovieFromWatchlist,
-} from '@/api/watchlists';
 import Button from '@/components/button/Button';
 import Dialog from '@/components/dialog/Dialog';
+import useWatchlistMovieMutations from '@/hooks/useWatchlistMovieMutations';
 import useWatchlists from '@/hooks/useWatchlists';
 import {
   WATCHLIST_NAME_MAX_LENGTH,
@@ -25,6 +22,7 @@ export default function WatchlistPickerDialog({
   const [nameError, setNameError] = useState('');
   const [pendingIds, setPendingIds] = useState(new Set());
   const [isCreating, setIsCreating] = useState(false);
+  const { addMovie, removeMovie } = useWatchlistMovieMutations();
   const { create, errorMessage, isLoading, retry, watchlists } = useWatchlists();
   const includedIds = new Set(movie.watchlists.map((watchlist) => watchlist.watchlistId));
   const isPending = isCreating || pendingIds.size > 0;
@@ -35,10 +33,16 @@ export default function WatchlistPickerDialog({
 
     try {
       if (includedIds.has(watchlistId)) {
-        await removeMovieFromWatchlist(watchlistId, movie.tmdbMovieId);
+        await removeMovie({
+          tmdbMovieId: movie.tmdbMovieId,
+          watchlistId,
+        });
         onSuccess('워치리스트에서 영화를 제거했습니다.');
       } else {
-        await addMovieToWatchlist(watchlistId, movie.tmdbMovieId);
+        await addMovie({
+          tmdbMovieId: movie.tmdbMovieId,
+          watchlistId,
+        });
         onSuccess('워치리스트에 영화를 저장했습니다.');
       }
       await onMovieChange();
@@ -69,7 +73,10 @@ export default function WatchlistPickerDialog({
     setNameError('');
     try {
       const created = await create(result.data);
-      await addMovieToWatchlist(created.watchlistId, movie.tmdbMovieId);
+      await addMovie({
+        tmdbMovieId: movie.tmdbMovieId,
+        watchlistId: created.watchlistId,
+      });
       setName('');
       await onMovieChange();
       onSuccess('워치리스트를 만들고 영화를 저장했습니다.');

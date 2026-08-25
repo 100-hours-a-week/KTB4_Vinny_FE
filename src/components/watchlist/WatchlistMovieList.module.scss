@@ -1,0 +1,57 @@
+@use '@/styles/variables/colors' as colors;
+
+.moviesGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px 17px;
+}
+
+.moviesArea {
+  position: relative;
+}
+
+.pageLoading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: colors.$color-text-primary;
+  background: rgba(colors.$gray900, 0.64);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 750;
+  backdrop-filter: blur(2px);
+}
+
+.moreFeedback {
+  margin: 42px 0 0;
+  color: colors.$color-text-muted;
+  font-size: 13px;
+  text-align: center;
+
+  button {
+    color: colors.$color-action-primary;
+    background: transparent;
+    border: 0;
+  }
+}
+
+.movieCount {
+  margin: -14px 0 20px;
+  color: colors.$color-text-muted;
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .moviesGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 500px) {
+  .moviesGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 14px;
+  }
+}

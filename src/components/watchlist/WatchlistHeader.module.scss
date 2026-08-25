@@ -1,0 +1,75 @@
+@use '@/styles/variables/colors' as colors;
+
+.contentHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+
+  h2 {
+    min-width: 0;
+    flex: 1;
+    margin: 0;
+    overflow: hidden;
+    font-size: 21px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.headerActions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+
+  button {
+    white-space: nowrap;
+  }
+}
+
+.renameField {
+  min-width: min(280px, 100%);
+  flex: 1;
+
+  input {
+    width: 100%;
+    min-height: 38px;
+    padding: 0 11px;
+    color: colors.$color-text-primary;
+    background: colors.$gray900;
+    border: 1px solid colors.$color-border-default;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition:
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+
+    &:focus-visible {
+      border-color: colors.$color-action-primary;
+      box-shadow: 0 0 0 2px rgba(colors.$color-action-primary, 0.12);
+    }
+  }
+
+  p {
+    margin: 6px 0 0;
+    color: colors.$color-danger;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 680px) {
+  .contentHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 500px) {
+  .headerActions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+}
