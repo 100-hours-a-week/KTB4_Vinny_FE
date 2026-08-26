@@ -8,9 +8,9 @@ import {
   createReview as requestCreateReview,
   deleteReview as requestDeleteReview,
   getReviews,
-  toggleReviewLike as requestToggleReviewLike,
   updateReview as requestUpdateReview,
 } from '@/api/reviews';
+import useReviewLikes from '@/hooks/useReviewLikes';
 
 export default function useReviews({ tmdbMovieId }) {
   const [reviews, setReviews] = useState([]);
@@ -20,8 +20,8 @@ export default function useReviews({ tmdbMovieId }) {
   const [isSorting, setIsSorting] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const [likingReviewIds, setLikingReviewIds] = useState(() => new Set());
   const [error, setError] = useState(null);
+  const sortControllerRef = useRef(null);
   const sortRef = useRef('latest');
 
   const applyReviewList = useCallback((data) => {
@@ -62,11 +62,26 @@ export default function useReviews({ tmdbMovieId }) {
   useEffect(() => {
     const controller = new AbortController();
 
+    sortControllerRef.current?.abort();
     sortRef.current = 'latest';
     setSort('latest');
     reload({ signal: controller.signal, sort: 'latest' }).catch(() => {});
-    return () => controller.abort();
+    return () => {
+      controller.abort();
+      sortControllerRef.current?.abort();
+    };
   }, [reload]);
+
+  const getSort = useCallback(() => sortRef.current, []);
+  const {
+    likingReviewIds,
+    toggleLike,
+  } = useReviewLikes({
+    applyReviewList,
+    getSort,
+    setReviews,
+    tmdbMovieId,
+  });
 
   const create = async (payload) => {
     setIsSaving(true);
@@ -115,51 +130,32 @@ export default function useReviews({ tmdbMovieId }) {
     }
 
     setIsSorting(true);
+    sortControllerRef.current?.abort();
+    const controller = new AbortController();
+    sortControllerRef.current = controller;
 
     try {
-      const data = await getReviews(tmdbMovieId, { sort: nextSort });
+      const data = await getReviews(tmdbMovieId, {
+        signal: controller.signal,
+        sort: nextSort,
+      });
+
+      if (controller.signal.aborted) {
+        return;
+      }
+
       applyReviewList(data);
       sortRef.current = nextSort;
       setSort(nextSort);
-    } finally {
-      setIsSorting(false);
-    }
-  };
-
-  const toggleLike = async (reviewId) => {
-    setLikingReviewIds((currentIds) => new Set(currentIds).add(reviewId));
-
-    try {
-      const like = await requestToggleReviewLike(tmdbMovieId, reviewId);
-      setReviews((currentReviews) => currentReviews.map((review) => (
-        review.reviewId === reviewId
-          ? {
-            ...review,
-            isLiked: like.liked,
-            likeCount: like.likeCount,
-          }
-          : review
-      )));
-
-      if (sortRef.current === 'likes') {
-        try {
-          const data = await getReviews(tmdbMovieId, { sort: 'likes' });
-
-          if (sortRef.current === 'likes') {
-            applyReviewList(data);
-          }
-        } catch {
-          // 좋아요 요청은 성공했으므로 갱신된 상태를 유지한다.
-        }
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        throw error;
       }
-
-      return like;
     } finally {
-      setLikingReviewIds((currentIds) => {
-        const nextIds = new Set(currentIds);
-        nextIds.delete(reviewId);
-        return nextIds;
-      });
+      if (sortControllerRef.current === controller) {
+        sortControllerRef.current = null;
+        setIsSorting(false);
+      }
     }
   };
 

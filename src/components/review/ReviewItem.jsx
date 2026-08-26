@@ -5,6 +5,7 @@ import { getFullImageUrl } from '@/utils/image';
 import styles from '@/components/review/ReviewItem.module.scss';
 
 export default function ReviewItem({
+  isLikeDisabled,
   isLiking,
   onDelete,
   onEdit,
@@ -87,8 +88,9 @@ export default function ReviewItem({
         <button
           aria-label={review.isLiked ? `좋아요 취소, 현재 ${review.likeCount}개` : `좋아요, 현재 ${review.likeCount}개`}
           aria-pressed={review.isLiked}
+          aria-busy={isLiking}
           className={styles.likeButton}
-          disabled={isLiking}
+          disabled={isLikeDisabled}
           onClick={() => onLike(review)}
           type="button"
         >

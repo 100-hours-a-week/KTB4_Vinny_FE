@@ -20,19 +20,15 @@ export function formatRelativeTime(dateValue) {
   }
 
   const elapsedDays = Math.floor(elapsedHours / 24);
-  if (elapsedDays === 1) {
-    return '어제';
-  }
-
-  if (elapsedDays < 7) {
+  if (elapsedDays < 30) {
     return `${elapsedDays}일 전`;
   }
 
-  return new Intl.DateTimeFormat('ko-KR', {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  }).format(new Date(normalizedDateValue));
+  if (elapsedDays < 365) {
+    return `${Math.floor(elapsedDays / 30)}개월 전`;
+  }
+
+  return `${Math.floor(elapsedDays / 365)}년 전`;
 }
 
 export function getDateTimeValue(dateValue) {

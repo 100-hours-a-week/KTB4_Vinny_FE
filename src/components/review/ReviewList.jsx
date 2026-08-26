@@ -66,7 +66,8 @@ export default function ReviewList({
         <div className={styles.list}>
           {reviews.map((review) => (
             <ReviewItem
-              isLiking={isSorting || likingReviewIds.has(review.reviewId)}
+              isLikeDisabled={isSorting}
+              isLiking={likingReviewIds.has(review.reviewId)}
               key={review.reviewId}
               onDelete={onDelete}
               onEdit={onEdit}
